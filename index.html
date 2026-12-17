@@ -672,7 +672,7 @@ const BKC={auto:'#39ff14',abs:'light-dark(#000,#e6e1d8)'};
 function lc(t,i){const b=t&&t.bk;return b==='auto'||(b==='mix'&&i<2)?BKC.auto:BKC.abs}
 function bkName(t){const b=t&&t.bk;return b==='auto'?'Automatic block':b==='mix'?'Automatic on main lines · Absolute on other lines':b==='abs'?'Absolute block':''}
 function tgrad(t){const n=t?t.n:2;let g=[];for(let i=0;i<n;i++){const c=lc(t,i);g.push(`${c} ${i*6}px ${i*6+3}px`,`transparent ${i*6+3}px ${i*6+6}px`)}return `linear-gradient(to bottom,${g.join(',')})`}
-function trkName(t){return !t?'':t.n===1?'Single line':t.n===2?(t.bi?'Twin single line':'Double line'):t.n+' lines'}
+function trkName(t){return !t?'':t.n===1?'Single line':t.n===2?(t.bi===1?'Twin single line':t.bi===2?'2 lines':'Double line'):t.n+' lines'}
 // draw a bundle of n parallel lines along points; returns svg
 function bundle(pts,n,cls,T){let s='';const g=7;for(let i=0;i<n;i++){const d=(i-(n-1)/2)*g;s+=`<polyline class="${cls||''}" points="${pts.map(([x,y])=>x+','+(y+d)).join(' ')}" fill="none" stroke="${lc(T,i)}" stroke-width="${n>2?2.5:3}" stroke-linejoin="round"/>`}return s}
 function pill(d,dir){const up=d==='UP';return `<span class="dp ${up?'up':'dn'}">${dir>0?`${d} <i>▶</i>`:`<i>◀</i> ${d}`}</span>`}
