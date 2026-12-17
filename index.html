@@ -85,9 +85,12 @@ html.locked body>*:not(#gate){display:none!important}
 html.locked #gate{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 html.chk #gate .gside,html.chk #gate .gform{visibility:hidden}
 #gate .gart{position:relative;overflow:hidden;background:radial-gradient(900px 600px at 30% 20%,#1b2c45 0%,#0f1b2c 55%,#0a1320 100%);display:flex;flex-direction:column}
-#gate .gbrand{display:flex;align-items:center;gap:10px;color:#e8edf3;padding:28px 32px;font-weight:600;font-size:17px;z-index:2}
-#gate .gbrand svg{width:34px;height:34px}
-#gate .gbrand small{display:block;color:#9fb0c4;font-weight:400;font-size:13px}
+#gate .gbrand{display:flex;align-items:center;gap:20px;color:#eef2f7;padding:44px 52px;z-index:2}
+#gate .gbt{display:flex;flex-direction:column;gap:6px}
+#gate .gtt{font:700 clamp(34px,3.4vw,52px)/1 'Source Sans 3',system-ui,sans-serif;letter-spacing:-.02em;color:#f3f6fa}
+#gate .gtt b{font-weight:700;background:linear-gradient(90deg,#f08a5d,#ffc9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#gate .gbrand svg{width:clamp(60px,5.6vw,84px);height:auto;flex:none;filter:drop-shadow(0 10px 24px rgba(224,122,76,.35)) drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+#gate .gbrand small{display:block;color:#a9b8ca;font:600 clamp(12px,1vw,14px)/1.2 'Source Sans 3',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
 #gate .crew{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,92%);height:min(64vh,470px)}
 .ch{position:absolute;bottom:0;isolation:isolate;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .ch .face{position:absolute;display:flex;gap:var(--gap,18px);left:50%;transform:translateX(-50%);transition:transform .25s ease-out}
@@ -138,12 +141,12 @@ html.chk #gate .gside,html.chk #gate .gform{visibility:hidden}
 #gate .gbtn:hover{background:#1b2c45}#gate .gbtn:disabled{opacity:.75;cursor:wait}
 #gate .ge{min-height:22px;color:#b3401a;font-size:14.5px;margin-top:12px;text-align:center}
 #gate .gf{margin-top:14px;font-size:13px;color:#7a8594;text-align:center}
-@media(max-width:860px){html.locked #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;overflow:auto}#gate .gart{min-height:250px}#gate .crew{height:200px;width:min(360px,88%)}#gate .gbrand{padding:18px 20px}#gate .gside{align-items:flex-start;padding-top:28px}}
+@media(max-width:860px){html.locked #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;overflow:auto}#gate .gart{min-height:250px}#gate .crew{height:200px;width:min(360px,88%)}#gate .gbrand{padding:22px 22px;gap:14px}#gate .gbrand svg{width:52px}#gate .gtt{font-size:30px}#gate .gbrand small{font-size:11px;letter-spacing:.12em}#gate .gside{align-items:flex-start;padding-top:28px}}
 @media (prefers-reduced-motion:reduce){#gate *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div id="gate"><div class="gart" aria-hidden="true"><div class="gbrand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c2552f"/><path d="M11 29 L17 11 M29 29 L23 11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 22h12M15.6 17h8.8M12.4 27h15.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><div>SWR Atlas<small>Delhi Division</small></div></div>
+<div id="gate"><div class="gart" aria-hidden="true"><div class="gbrand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a4c"/><stop offset="1" stop-color="#b0441f"/></linearGradient><linearGradient id="gsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#gbg)"/><rect width="64" height="64" rx="16" fill="url(#gsh)"/><path d="M19 49 L28 15 M45 49 L36 15" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M24.6 28h14.8M22.4 36.5h19.2M20.2 45h23.6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".95"/><circle cx="32" cy="12" r="2.6" fill="#ffd9c4"/></svg><div class="gbt"><span class="gtt">SWR <b>Atlas</b></span><small>Delhi Division · Northern Railway</small></div></div>
 <div class="crew"><div class="ch c1"><span class="sigh">sigh…</span><div class="face"><span class="eye"><i></i></span><span class="eye"><i></i></span></div><span class="brow l"></span><span class="brow r"></span><span class="mouth"></span><span class="hand l"></span><span class="hand r"></span></div><div class="ch c2"><div class="face"><span class="eye"><i></i></span><span class="eye"><i></i></span></div><span class="brow l"></span><span class="brow r"></span><span class="mouth"></span><span class="hand l"></span><span class="hand r"></span></div><div class="ch c3 dots"><div class="face"><span class="eye"><i></i></span><span class="eye"><i></i></span></div><span class="brow l"></span><span class="brow r"></span><span class="mouth"></span><span class="hand l"></span><span class="hand r"></span></div><div class="ch c4 dots peek"><div class="face"><span class="eye"><i></i></span><span class="eye"><i></i></span></div><span class="brow l"></span><span class="brow r"></span><span class="mouth"></span><span class="hand l"></span><span class="hand r"></span></div></div></div>
 <div class="gside"><form class="gform" id="gform" autocomplete="on"><h1>Welcome back</h1><p class="sub">Sign in to open the SWR Atlas.</p>
 <label class="l" for="guid">User ID</label><div class="gfld"><input type="text" id="guid" name="uid" autocomplete="username" autocapitalize="characters" spellcheck="false" required></div>
@@ -168,7 +171,7 @@ nav.modes button{background:none;border:0;color:#cfc7bd;padding:10px 12px;border
 nav.modes button.on{background:var(--acc);color:#fff}
 </style>
 <header id="hdr"><div class="hb">
-<a class="brand" href="#" id="brand" aria-label="SWR Atlas home"><svg class="bmark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#c2552f"/><path d="M11 29 L17 11 M29 29 L23 11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 22h12M15.6 17h8.8M12.4 27h15.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span class="bt"><b>SWR Atlas</b><small>Delhi Division</small></span></a>
+<a class="brand" href="#" id="brand" aria-label="SWR Atlas home"><svg class="bmark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a4c"/><stop offset="1" stop-color="#b0441f"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#hbg)"/><path d="M19 49 L28 15 M45 49 L36 15" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/><path d="M24.6 28h14.8M22.4 36.5h19.2M20.2 45h23.6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="12" r="2.8" fill="#ffd9c4"/></svg><span class="bt"><b>SWR Atlas</b><small>Delhi Division</small></span></a>
 <nav class="modes" id="modes" aria-label="Main"><button data-m="home">Stations</button><button data-m="route">Routes</button><button data-m="gates">LC gates</button><button data-m="jur">Jurisdictions</button><button data-m="find">Search SWRs</button><button data-m="issues">Discrepancies</button><button data-m="div">Division</button></nav>
 <button class="qbtn" id="qopen" aria-label="Search the Atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Search…</span><kbd id="qkbd">Ctrl K</kbd></button>
 <div class="htools"><button class="hico" id="hset" aria-label="Settings" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
