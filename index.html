@@ -55,7 +55,7 @@ window.AUTH=(()=>{const SALT='e618cd3da8b2ccd6687edcd890e53192',IT=250000,TE=new
   async function derive(u,p){const base=await crypto.subtle.importKey('raw',TE.encode(u.trim().toUpperCase()+'\n'+p),'PBKDF2',false,['deriveBits']);
     return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(SALT),iterations:IT},base,256))}
   const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  async function dec(b,k){k=k||key;return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12)))}
+  async function dec(b,k){if(!k&&!key)await ready;k=k||key;return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},k,b.subarray(12)))}
   async function check(raw){const k=await imp(raw);const r=await fetch('k.txt',{cache:'no-store'});const kt=(await r.text()).trim(),bs=atob(kt),b=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)b[i]=bs.charCodeAt(i);const t=new TextDecoder().decode(await dec(b,k));if(t!=='ATLAS-OK')throw 0;return k}
   async function unlock(raw,remember){key=await check(raw);const s=b64(raw);ss('atlas.k',s);if(remember)ls('atlas.k',s);document.documentElement.classList.remove('locked','chk');const g=document.getElementById('gate');if(g)g.remove();res()}
   async function boot(){const s=sg('atlas.k')||lg('atlas.k');if(s){try{await unlock(ub64(s),!!lg('atlas.k'));return}catch(e){ss('atlas.k');ls('atlas.k')}}
@@ -485,10 +485,61 @@ mark{background:#ffd54a;color:#000;border-radius:2px}
 <div id="ilist"></div>
 </section>
 <section class="view" id="v-div">
-<h1>Delhi Division at a glance</h1>
-<p class="mut">From “Division at a glance — December 2026”.</p>
-<div id="divbody"><p class="mut">Loading…</p></div>
+<h1>Delhi Division</h1>
+<div class="dvt" role="tablist"><button role="tab" data-dv="glance" class="on">At a glance</button><button role="tab" data-dv="kpi">Operating KPIs</button></div>
+<div id="dv-glance"><p class="mut">From “Division at a glance — December 2026”.</p>
+<div id="divbody"><p class="mut">Loading…</p></div></div>
+<div id="dv-kpi" hidden><div id="kpibody"><p class="mut">Loading…</p></div></div>
 </section>
+<style>
+.dvt{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:6px 0 18px}
+.dvt button{border:0;background:none;font:inherit;font-weight:600;color:var(--mut);padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;min-height:44px}
+.dvt button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.kp{--cy:light-dark(#b0512a,#de8a5f);--ly:light-dark(#aab4c0,#56606d);--up:light-dark(#257de0,#338ced);--dn:light-dark(#ec4647,#eb6263);--mid:light-dark(#efefef,#383838)}
+.kp .kbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.kp .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kp .seg button{border:0;background:var(--pan);color:var(--ink);font:inherit;font-size:14px;padding:8px 14px;cursor:pointer;min-height:40px}
+.kp .seg button.on{background:var(--ink);color:var(--pan)}
+.kp .ksum{font-size:15px;color:var(--mut)}.kp .ksum b{color:var(--ink)}
+.kp h2{margin:26px 0 6px}.kp .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.kp .card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kp .dv{display:grid;grid-template-columns:minmax(150px,260px) 1fr 120px;gap:0 12px;align-items:center}
+.kp .dv .r{display:contents}
+.kp .dv .l{font-size:14px;padding:7px 0;line-height:1.25}
+.kp .dv .l small{display:block;color:var(--mut);font-size:12px}
+.kp .dv .tr{position:relative;height:22px}
+.kp .dv .tr::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--mut);opacity:.5}
+.kp .dv .b{position:absolute;top:3px;height:16px;border-radius:0 4px 4px 0}
+.kp .dv .b.neg{border-radius:4px 0 0 4px}
+.kp .dv .b.good{background:var(--up)}.kp .dv .b.bad{background:var(--dn)}
+.kp .dv .v{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp .dv .v i{font-style:normal;color:var(--mut)}
+.kp .dv .r:hover .l,.kp .dv .r:hover .v{text-decoration:underline;text-decoration-color:var(--line)}
+.kp .dv .ax{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--mut);padding-top:4px}
+.kp .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:4px 0 12px}
+.kp .leg span{display:inline-flex;align-items:center;gap:6px}.kp .leg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+.kp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.kp .mc h4{margin:0;font-size:15px}.kp .mc .u{color:var(--mut);font-size:12px;margin-bottom:10px}
+.kp .mc .row{display:grid;grid-template-columns:52px 1fr 62px;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin:6px 0}
+.kp .mc .trk{position:relative;height:18px}
+.kp .mc .bb{position:absolute;left:0;top:2px;height:14px;border-radius:0 4px 4px 0}
+.kp .mc .bb.ly{background:var(--ly)}.kp .mc .bb.cy{background:var(--cy)}
+.kp .mc .bv{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.kp .mc .tg{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--ink)}
+.kp .mc .chg{margin-top:10px;font-size:13px;font-weight:600}
+.kp .chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.kp .chip.good{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--ink)}
+.kp .chip.bad{background:color-mix(in srgb,var(--dn) 16%,transparent);color:var(--ink)}
+.kp .tw{overflow-x:auto}
+.kp table.kt{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;background:var(--pan)}
+.kp table.kt th,.kp table.kt td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right;white-space:nowrap}
+.kp table.kt thead tr:first-child th:first-child,.kp table.kt td:first-child{text-align:left;white-space:normal;min-width:190px}
+.kp table.kt thead th{background:light-dark(#f3f5f8,#1d2530);font-weight:600;position:sticky;top:0}
+.kp table.kt tr.g td{background:light-dark(#f8f9fb,#18202a);font-weight:700;text-align:left}
+.kp .note{font-size:13px;color:var(--mut);margin-top:10px}
+#ktip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--pan);font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:280px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+@media(max-width:640px){.kp .dv{display:block}.kp .dv .r{display:grid;grid-template-columns:1fr 96px;gap:2px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.kp .dv .l{grid-row:1;grid-column:1}.kp .dv .v{grid-row:1;grid-column:2;text-align:right}.kp .dv .tr{grid-row:2;grid-column:1/-1}.kp .dv .ax{display:flex}}
+</style>
 
 <section class="view" id="v-print"><div id="pbody"></div></section>
 </main>
@@ -1204,6 +1255,53 @@ function lineChart(title,unit,pts,dec){const W=320,H=150,P={l:26,r:26,t:18,b:30}
 function trainsChart(rows){const R=rows.filter(r=>r[1]&&!/total/i.test(r[1])&&r[0]),mx=Math.max(...R.flatMap(r=>[num(r[2]),num(r[3])]));
   return `<div class="tch"><div class="tlg"><span><i class="a"></i>2019-20 (pre-Covid)</span><span><i class="b"></i>2026-27 (present)</span></div>${R.map(r=>{const a=num(r[2])||0,b=num(r[3])||0,d=b-a;
   return `<div class="trw"><div class="tn">${E(r[1])}</div><div class="tb"><div class="tbar a" style="width:${a/mx*100}%"><span>${a}</span></div><div class="tbar b" style="width:${b/mx*100}%"><span>${b}</span></div></div><div class="td ${d>0?'up':d<0?'dn':''}">${d>0?'+'+d:d}</div></div>`}).join('')}</div>`}
+
+// ---------- Division: Operating KPIs ----------
+let KPI=null;const KP={mode:'m'};
+function dvTab(t){document.querySelectorAll('.dvt button').forEach(b=>b.classList.toggle('on',b.dataset.dv===t));$('#dv-glance').hidden=t!=='glance';$('#dv-kpi').hidden=t!=='kpi';if(t==='kpi')initKPI()}
+document.addEventListener('click',e=>{const b=e.target.closest('.dvt button');if(!b)return;const h=b.dataset.dv==='kpi'?'division-kpi':'division';if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);dvTab(b.dataset.dv)});
+async function initKPI(){if(KPI){kpiRender();return}try{KPI=await getJSON('kpi.json');kpiRender()}catch(e){$('#kpibody').innerHTML='<p class="mut">Couldn’t load the KPI data. Reload the page to try again.</p>'}}
+function kfmt(v,u){if(v==null)return '–';const a=Math.abs(v);const d=u==='%'||u==='km/h'||u==='million tonnes'?2:u==='days'?2:a<100&&v%1?2:0;return v.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})+(u==='%'?'%':'')}
+function kchg(it,ly,cy){if(ly==null||cy==null||(!ly&&it.unit!=='%'))return null;const pts=it.unit==='%';let c=pts?cy-ly:(cy-ly)/Math.abs(ly)*100;if(it.better==='down')c=-c;return {v:c,pts}}
+function kchgTxt(c){if(!c)return '–';const n=Math.abs(c.v).toFixed(1);return (c.v>=0?'+':'−')+n+(c.pts?' pts':'%')}
+function kpiRender(){const K=KPI,M=KP.mode==='m';const ly=it=>M?it.mLY:it.cLY,cy=it=>M?it.mCY:it.cCY,tg=it=>M?it.tgtM:it.cTgt;
+  const lyL=M?K.monLY:K.period+' '+K.fyLY,cyL=M?K.monCY:K.period+' '+K.fyCY;
+  const rows=K.items.map(it=>({it,c:kchg(it,ly(it),cy(it))}));const good=rows.filter(r=>r.c&&r.c.v>0).length,bad=rows.filter(r=>r.c&&r.c.v<0).length;
+  let h=`<div class="kp"><div class="kbar"><div class="seg" role="group" aria-label="Period"><button data-km="m" class="${M?'on':''}">${E(K.monCY)} vs ${E(K.monLY)}</button><button data-km="c" class="${M?'':'on'}">${E(K.period)} cumulative</button></div>
+   <div class="ksum"><b>${good}</b> of ${rows.length} better than last year · <b>${bad}</b> worse</div></div>`;
+  // diverging chart
+  const cap=40;const sorted=rows.filter(r=>r.c).sort((a,b)=>b.c.v-a.c.v);
+  h+=`<h2>Better or worse than last year</h2><p class="sub">${E(cyL)} against ${E(lyL)}. Bars to the right are improvements, whatever the direction of the measure (fewer trains lost, more loading). Punctuality is compared in percentage points.</p>
+   <div class="leg"><span><i style="background:var(--up)"></i>Better</span><span><i style="background:var(--dn)"></i>Worse</span><span>Bars capped at ±${cap}%</span></div>
+   <div class="card"><div class="dv">${sorted.map(({it,c})=>{const w=Math.min(Math.abs(c.v),cap)/cap*50;const pos=c.v>=0;
+     return `<div class="r" data-k="${it.id}"><div class="l">${E(it.label)}<small>${E(it.unit)}</small></div><div class="tr"><div class="b ${pos?'good':'bad neg'}" style="${pos?'left:50%':'right:50%'};width:${w}%"></div></div><div class="v">${kchgTxt(c)} <i>${pos?'better':'worse'}</i></div></div>`}).join('')}
+     <div class="ax"><span>−${cap}% worse</span><span>no change</span><span>+${cap}% better</span></div></div></div>`;
+  // small multiples
+  h+=`<h2>Each measure, side by side</h2><p class="sub">Grey is last year, colour is this year. A dashed line marks the target where one is set.</p>
+   <div class="leg"><span><i style="background:var(--ly)"></i>${E(lyL)}</span><span><i style="background:var(--cy)"></i>${E(cyL)}</span><span><i style="border-left:2px dashed var(--ink);height:12px;width:0;border-radius:0"></i>Target</span></div>`;
+  for(const g of ['Coaching','Freight','Locomotives']){const its=rows.filter(r=>r.it.group===g);if(!its.length)continue;
+    h+=`<h3>${g}</h3><div class="grid">${its.map(({it,c})=>{const a=ly(it),b=cy(it),t=tg(it);const mx=Math.max(a||0,b||0,t||0)*1.04||1;const pc=v=>(v||0)/mx*100;
+      return `<div class="card mc" data-k="${it.id}"><h4>${E(it.label)}</h4><div class="u">${E(it.unit)}${it.better==='down'?' · lower is better':''}</div>
+       <div class="row"><span>${E(M?K.monLY:K.fyLY)}</span><div class="trk"><div class="bb ly" style="width:${pc(a)}%"></div>${t!=null?`<div class="tg" style="left:${pc(t)}%" title="Target ${kfmt(t,it.unit)}"></div>`:''}</div><span class="bv">${kfmt(a,it.unit)}</span></div>
+       <div class="row"><span>${E(M?K.monCY:K.fyCY)}</span><div class="trk"><div class="bb cy" style="width:${pc(b)}%"></div>${t!=null?`<div class="tg" style="left:${pc(t)}%"></div>`:''}</div><span class="bv">${kfmt(b,it.unit)}</span></div>
+       <div class="chg">${c?`<span class="chip ${c.v>=0?'good':'bad'}">${kchgTxt(c)} ${c.v>=0?'better':'worse'}</span>`:''}${t!=null?` <span class="mut" style="font-weight:400;font-size:12px">target ${kfmt(t,it.unit)}</span>`:''}</div></div>`}).join('')}</div>`}
+  // table
+  const th=`<tr><th rowspan="2">Measure</th><th colspan="2">Achieved</th><th colspan="2">Target ${E(K.fyCY)}</th><th colspan="3">${E(K.month)}</th><th colspan="4">${E(K.period)} cumulative</th></tr>
+   <tr><th>2024-25</th><th>2025-26</th><th>Month</th><th>Year</th><th>${E(K.monLY)}</th><th>${E(K.monCY)}</th><th>Change</th><th>${E(K.fyLY)}</th><th>${E(K.fyCY)}</th><th>Target</th><th>Change</th></tr>`;
+  let tb='';for(const g of ['Coaching','Freight','Locomotives']){tb+=`<tr class="g"><td colspan="12">${g}</td></tr>`;
+    for(const it of K.items.filter(i=>i.group===g)){const cm=kchg(it,it.mLY,it.mCY),cc=kchg(it,it.cLY,it.cCY),ch=c=>c?`<span class="chip ${c.v>=0?'good':'bad'}">${kchgTxt(c)}</span>`:'–';
+      tb+=`<tr><td>${E(it.label)} <span class="mut">(${E(it.unit)})</span></td>${[it.y2425,it.y2526,it.tgtM,it.tgtY,it.mLY,it.mCY].map(v=>`<td>${kfmt(v,it.unit)}</td>`).join('')}<td>${ch(cm)}</td>${[it.cLY,it.cCY,it.cTgt].map(v=>`<td>${kfmt(v,it.unit)}</td>`).join('')}<td>${ch(cc)}</td></tr>`}}
+  h+=`<h2>Full table</h2><div class="tw card" style="padding:0"><table class="kt"><thead>${th}</thead><tbody>${tb}</tbody></table></div>
+   <p class="note">“Change” is positive when the measure improved: for trains lost, wagon holding and wagon turn-round a fall counts as better. Punctuality changes are in percentage points.</p></div>`;
+  $('#kpibody').innerHTML=h;
+  $('#kpibody').querySelectorAll('[data-km]').forEach(b=>b.onclick=()=>{KP.mode=b.dataset.km;kpiRender()});
+  // tooltip
+  let tip=$('#ktip');if(!tip){tip=document.createElement('div');tip.id='ktip';document.body.appendChild(tip)}
+  const show=(e,el)=>{const it=K.items.find(i=>i.id===el.dataset.k);if(!it)return;const c=kchg(it,ly(it),cy(it)),t=tg(it);
+    tip.innerHTML=`<b>${E(it.label)}</b> (${E(it.unit)})<br>${E(lyL)}: ${kfmt(ly(it),it.unit)}<br>${E(cyL)}: ${kfmt(cy(it),it.unit)}${t!=null?`<br>Target: ${kfmt(t,it.unit)}`:''}<br>${c?kchgTxt(c)+(c.v>=0?' better':' worse'):''}`;
+    tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8);tip.style.left=x+'px';tip.style.top=y+'px'};
+  $('#kpibody').querySelectorAll('.dv .r, .mc').forEach(el=>{el.addEventListener('mousemove',e=>show(e,el));el.addEventListener('mouseleave',()=>tip.style.display='none')});
+}
 async function initDiv(){if(DIVD)return;DIVD=await getJSON('division.json');
   const P=DIVD.filter(b=>b.p).map(b=>b.p);
   const rk=dfind('ROUTE KILOMETERS')||[],tot=rk.find(r=>/total bg/i.test(r.join(' ')))||[];
@@ -1303,7 +1401,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));
   if(h==='jurisdictions'||h==='jur-ti'){show('jur');initJur();$('#jwtt').innerHTML=wttJur();if(h==='jur-ti')setTimeout(()=>{const el=$('#jur-ti');if(el)window.scrollTo({top:el.getBoundingClientRect().top+scrollY-90})},60);return}
   if(h==='search'||h.startsWith('search?')){show('find');initFind();if(h.startsWith('search?')){fapply(new URLSearchParams(h.slice(7)));if($('#fq').value)doFind(false)}else $('#fq').focus();return}
   if(h==='discrepancies'){show('issues');initIssues();return}
-  if(h==='division'){show('div');initDiv();return}
+  if(h==='division'||h==='division-kpi'){show('div');initDiv();dvTab(h==='division-kpi'?'kpi':'glance');return}
   if(h.includes('~')){const [c0,t0,...a0]=h.split('~');const c=c0.toUpperCase();if(BY[c]){HL=null;openSt(c,t0||'swr',a0.join('~')||undefined);return}}
   HL=null;const c=h.toUpperCase();if(BY[c])openSt(c);else show('home')}
 
