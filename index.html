@@ -1348,6 +1348,7 @@ function rdAfter(s,tab,key){RD.key=key;const rd=$('.rd');if(!rd)return;const R=r
   // tables that fit keep their header row in view
   R.querySelectorAll('.tw').forEach(w=>{if(w.scrollWidth<=w.clientWidth+2){w.classList.add('fit');const hd=w.querySelectorAll('tr.hd');if(hd.length===1)hd[0].classList.add('stk')}});
   rd.style.setProperty('--stk',rdTop()+'px');
+  if(!window._stkRO){const up=()=>document.querySelectorAll('.rd').forEach(x=>x.style.setProperty('--stk',rdTop()+'px'));window._stkRO=new ResizeObserver(up);[document.querySelector('header'),$('#s-tabs')].forEach(e=>e&&window._stkRO.observe(e));addEventListener('resize',up)}
   // links to the Diagrams tab
   if(s.diagrams&&s.diagrams.length){const tw=document.createTreeWalker(R,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('a,button,mark,.tblk,h3,.toc')?2:(DGRE.lastIndex=0,DGRE.test(n.nodeValue)?1:2)});const L=[];while(tw.nextNode())L.push(tw.currentNode);
     L.forEach(n=>{const sp=document.createElement('span');sp.innerHTML=E(n.nodeValue).replace(DGRE,'<a href="#" class="tolink dgl" data-t="diagrams" title="Open the Diagrams tab">$&</a>');n.replaceWith(...sp.childNodes)})}
@@ -1606,7 +1607,7 @@ body[data-rth=night]{background:#141412}
 .rd .read table.t{font:calc(14.5px * var(--ts,1) * var(--rs))/1.45 system-ui,-apple-system,"Segoe UI",sans-serif!important;border-collapse:collapse;background:transparent;color:var(--rink);border:0}
 .rd .read table.t td,.rd .read table.t th{border:0!important;border-bottom:1px solid var(--rline)!important;background:transparent!important;padding:7px 12px;color:var(--rink)}
 .rd .read table.t tr.hd td{font-weight:650;border-bottom:1.5px solid var(--rink)!important;background:var(--rbg)!important;color:var(--rink)}
-.rd .read table.t tr.stk td{position:sticky;top:var(--stk,0px);z-index:2}
+.rd .read .tw.fit table.t{overflow:clip}.rd .read table.t tr.stk td{position:sticky;top:var(--stk,0px);z-index:2}
 body.rfocus .rd .read table.t tr.stk td{top:0}
 .rd .read table.t tr.sp td{background:var(--rpan)!important;font-weight:650}
 .rd .read table.t tr:nth-child(even) td{background:transparent!important}
