@@ -1281,37 +1281,37 @@ function kpiRender(){const K=KPI,M=KP.mode==='m';const ly=it=>M?it.mLY:it.cLY,cy
   const lyL=M?K.monLY:K.period+' '+K.fyLY,cyL=M?K.monCY:K.period+' '+K.fyCY;
   const rows=K.items.map(it=>({it,c:kchg(it,ly(it),cy(it))}));const good=rows.filter(r=>r.c&&r.c.v>0).length,bad=rows.filter(r=>r.c&&r.c.v<0).length;
   let h=`<div class="kp"><div class="kbar"><div class="seg" role="group" aria-label="Period"><button data-km="m" class="${M?'on':''}">${E(K.monCY)} vs ${E(K.monLY)}</button><button data-km="c" class="${M?'':'on'}">${E(K.period)} cumulative</button></div>
-   <div class="ksum"><b>${good}</b> of ${rows.length} better than last year · <b>${bad}</b> worse</div></div>`;
+   <div class="ksum">vs last year: <b>+</b> ${good} · <b>−</b> ${bad} <span class="mut">(of ${rows.length})</span></div></div>`;
   // diverging chart
   const cap=40;const sorted=rows.filter(r=>r.c).sort((a,b)=>b.c.v-a.c.v);
-  h+=`<h2>Better or worse than last year</h2><p class="sub">${E(cyL)} against ${E(lyL)}. Bars to the right are improvements, whatever the direction of the measure (fewer trains lost, more loading). Punctuality is compared in percentage points.</p>
-   <div class="leg"><span><i style="background:var(--up)"></i>Better</span><span><i style="background:var(--dn)"></i>Worse</span><span>Bars capped at ±${cap}%</span></div>
+  h+=`<h2>Change from last year</h2><p class="sub">${E(cyL)} against ${E(lyL)}. + is an improvement and − a decline, whatever the direction of the measure (fewer trains lost, more loading). Punctuality is in percentage points.</p>
+   <div class="leg"><span><i style="background:var(--up)"></i>+</span><span><i style="background:var(--dn)"></i>−</span><span>Bars capped at ±${cap}%</span></div>
    <div class="card"><div class="dv">${sorted.map(({it,c})=>{const w=Math.min(Math.abs(c.v),cap)/cap*50;const pos=c.v>=0;
-     return `<div class="r" data-k="${it.id}"><div class="l">${E(it.label)}<small>${E(it.unit)}</small></div><div class="tr"><div class="b ${pos?'good':'bad neg'}" style="${pos?'left:50%':'right:50%'};width:${w}%"></div></div><div class="v">${kchgTxt(c)} <i>${pos?'better':'worse'}</i></div></div>`}).join('')}
-     <div class="ax"><span>−${cap}% worse</span><span>no change</span><span>+${cap}% better</span></div></div></div>`;
+     return `<div class="r" data-k="${it.id}"><div class="l">${E(it.label)}<small>${E(it.unit)}</small></div><div class="tr"><div class="b ${pos?'good':'bad neg'}" style="${pos?'left:50%':'right:50%'};width:${w}%"></div></div><div class="v">${kchgTxt(c)}</div></div>`}).join('')}
+     <div class="ax"><span>−${cap}%</span><span>0</span><span>+${cap}%</span></div></div></div>`;
   // small multiples
   h+=`<h2>Each measure, side by side</h2><p class="sub">Grey is last year, colour is this year. A dashed line marks the target where one is set.</p>
    <div class="leg"><span><i style="background:var(--ly)"></i>${E(lyL)}</span><span><i style="background:var(--cy)"></i>${E(cyL)}</span><span><i style="border-left:2px dashed var(--ink);height:12px;width:0;border-radius:0"></i>Target</span></div>`;
   for(const g of ['Coaching','Freight','Locomotives']){const its=rows.filter(r=>r.it.group===g);if(!its.length)continue;
     h+=`<h3>${g}</h3><div class="grid">${its.map(({it,c})=>{const a=ly(it),b=cy(it),t=tg(it);const mx=Math.max(a||0,b||0,t||0)*1.04||1;const pc=v=>(v||0)/mx*100;
-      return `<div class="card mc" data-k="${it.id}"><h4>${E(it.label)}</h4><div class="u">${E(it.unit)}${it.better==='down'?' · lower is better':''}</div>
+      return `<div class="card mc" data-k="${it.id}"><h4>${E(it.label)}</h4><div class="u">${E(it.unit)}</div>
        <div class="row"><span>${E(M?K.monLY:K.fyLY)}</span><div class="trk"><div class="bb ly" style="width:${pc(a)}%"></div>${t!=null?`<div class="tg" style="left:${pc(t)}%" title="Target ${kfmt(t,it.unit)}"></div>`:''}</div><span class="bv">${kfmt(a,it.unit)}</span></div>
        <div class="row"><span>${E(M?K.monCY:K.fyCY)}</span><div class="trk"><div class="bb cy" style="width:${pc(b)}%"></div>${t!=null?`<div class="tg" style="left:${pc(t)}%"></div>`:''}</div><span class="bv">${kfmt(b,it.unit)}</span></div>
-       <div class="chg">${c?`<span class="chip ${c.v>=0?'good':'bad'}">${kchgTxt(c)} ${c.v>=0?'better':'worse'}</span>`:''}${t!=null?` <span class="mut" style="font-weight:400;font-size:12px">target ${kfmt(t,it.unit)}</span>`:''}</div></div>`}).join('')}</div>`}
+       <div class="chg">${c?`<span class="chip ${c.v>=0?'good':'bad'}">${kchgTxt(c)}</span>`:''}${t!=null?` <span class="mut" style="font-weight:400;font-size:12px">target ${kfmt(t,it.unit)}</span>`:''}</div></div>`}).join('')}</div>`}
   // table
   const th=`<tr><th rowspan="2">Measure</th><th colspan="2">Achieved</th><th colspan="2">Target ${E(K.fyCY)}</th><th colspan="3">${E(K.month)}</th><th colspan="4">${E(K.period)} cumulative</th></tr>
    <tr><th>2024-25</th><th>2025-26</th><th>Month</th><th>Year</th><th>${E(K.monLY)}</th><th>${E(K.monCY)}</th><th>Change</th><th>${E(K.fyLY)}</th><th>${E(K.fyCY)}</th><th>Target</th><th>Change</th></tr>`;
-  let tb='';for(const g of ['Coaching','Freight','Locomotives']){tb+=`<tr class="g"><td colspan="12">${g}</td></tr>`;
-    for(const it of K.items.filter(i=>i.group===g)){const cm=kchg(it,it.mLY,it.mCY),cc=kchg(it,it.cLY,it.cCY),ch=c=>c?`<span class="chip ${c.v>=0?'good':'bad'}">${kchgTxt(c)}</span>`:'–';
+  let tb='';{
+    for(const it of K.items){const cm=kchg(it,it.mLY,it.mCY),cc=kchg(it,it.cLY,it.cCY),ch=c=>c?`<span class="chip ${c.v>=0?'good':'bad'}">${kchgTxt(c)}</span>`:'–';
       tb+=`<tr><td>${E(it.label)} <span class="mut">(${E(it.unit)})</span></td>${[it.y2425,it.y2526,it.tgtM,it.tgtY,it.mLY,it.mCY].map(v=>`<td>${kfmt(v,it.unit)}</td>`).join('')}<td>${ch(cm)}</td>${[it.cLY,it.cCY,it.cTgt].map(v=>`<td>${kfmt(v,it.unit)}</td>`).join('')}<td>${ch(cc)}</td></tr>`}}
   h+=`<h2>Full table</h2><div class="tw card" style="padding:0"><table class="kt"><thead>${th}</thead><tbody>${tb}</tbody></table></div>
-   <p class="note">“Change” is positive when the measure improved: for trains lost, wagon holding and wagon turn-round a fall counts as better. Punctuality changes are in percentage points.</p></div>`;
+   <p class="note">“Change”: + is an improvement, − a decline. For trains lost, wagon holding and wagon turn-round a fall is shown as +. Punctuality changes are in percentage points.</p></div>`;
   $('#kpibody').innerHTML=h;
   $('#kpibody').querySelectorAll('[data-km]').forEach(b=>b.onclick=()=>{KP.mode=b.dataset.km;kpiRender()});
   // tooltip
   let tip=$('#ktip');if(!tip){tip=document.createElement('div');tip.id='ktip';document.body.appendChild(tip)}
   const show=(e,el)=>{const it=K.items.find(i=>i.id===el.dataset.k);if(!it)return;const c=kchg(it,ly(it),cy(it)),t=tg(it);
-    tip.innerHTML=`<b>${E(it.label)}</b> (${E(it.unit)})<br>${E(lyL)}: ${kfmt(ly(it),it.unit)}<br>${E(cyL)}: ${kfmt(cy(it),it.unit)}${t!=null?`<br>Target: ${kfmt(t,it.unit)}`:''}<br>${c?kchgTxt(c)+(c.v>=0?' better':' worse'):''}`;
+    tip.innerHTML=`<b>${E(it.label)}</b> (${E(it.unit)})<br>${E(lyL)}: ${kfmt(ly(it),it.unit)}<br>${E(cyL)}: ${kfmt(cy(it),it.unit)}${t!=null?`<br>Target: ${kfmt(t,it.unit)}`:''}<br>${c?'Change: '+kchgTxt(c):''}`;
     tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8);tip.style.left=x+'px';tip.style.top=y+'px'};
   $('#kpibody').querySelectorAll('.dv .r, .mc').forEach(el=>{el.addEventListener('mousemove',e=>show(e,el));el.addEventListener('mouseleave',()=>tip.style.display='none')});
 }
