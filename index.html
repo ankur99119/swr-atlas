@@ -564,9 +564,9 @@ mark{background:#ffd54a;color:#000;border-radius:2px}
 #zv .zb button{background:#2b2724;border:0;color:#fff;border-radius:8px;min-width:44px;min-height:44px;padding:0 12px}
 #zv .zb span{flex:1;font-size:14px}
 #zs{flex:1;overflow:hidden;position:relative;touch-action:none;cursor:grab;background:#fff}
-#zi{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+#zc{position:absolute;left:0;top:0;transform-origin:0 0}#zi,#zl img{position:absolute;left:0;top:0;user-select:none;-webkit-user-drag:none;max-width:none;pointer-events:none}#zv .zb #zq{flex:0 0 auto;font-size:12px;color:#c9c2bb}
 </style>
-<div id="zv" role="dialog" aria-label="Diagram viewer"><div class="zb"><span id="zt"></span><button id="zm" aria-label="Zoom out">−</button><button id="zp" aria-label="Zoom in">+</button><button id="zf">Fit</button><button id="zr">Rotate</button><button id="zx" aria-label="Close">✕</button></div><div id="zs"><img id="zi" alt="Diagram"></div></div>
+<div id="zv" role="dialog" aria-label="Diagram viewer"><div class="zb"><span id="zt"></span><button id="zm" aria-label="Zoom out">−</button><button id="zp" aria-label="Zoom in">+</button><button id="zf">Fit</button><button id="zr">Rotate</button><span id="zq" aria-live="polite"></span><button id="zx" aria-label="Close">✕</button></div><div id="zs"><div id="zc"><img id="zi" alt="Diagram"><div id="zl"></div></div></div></div>
 
 <script>
 {
@@ -579,7 +579,7 @@ function go(h){if(location.hash==='#'+h)route();else location.hash=h}
 document.querySelectorAll('#modes button[data-m],#mbar button[data-m],#msheet button[data-m]').forEach(b=>b.onclick=()=>{closeMenus();go({home:'stations',route:'routes',gates:'lc-gates',jur:'jurisdictions',find:'search',issues:'discrepancies',div:'division'}[b.dataset.m])});
 
 const B64=t=>{const s=atob(t.trim()),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b};
-async function getJSON(u,prog){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);let b;if(!prog||!r.body)b=new Uint8Array(await r.arrayBuffer());else{const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog(n)}b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}}return JSON.parse(new TextDecoder().decode(await AUTH.dec(B64(new TextDecoder().decode(b)))))}
+async function getJSON(u,prog){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);let b;if(!prog||!r.body)b=new Uint8Array(await r.arrayBuffer());else{const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog(n)}b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}}let d=await AUTH.dec(B64(new TextDecoder().decode(b)));if(d[0]===0x1f&&d[1]===0x8b)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return JSON.parse(new TextDecoder().decode(d))}
 const IMGBIN=true;const ENCI=new Map();function encURL(u){if(!ENCI.has(u))ENCI.set(u,fetch(u.replace(/\.webp$/,IMGBIN?'.bin':'.txt')).then(r=>{if(!r.ok)throw r.status;return IMGBIN?r.arrayBuffer().then(b=>new Uint8Array(b)):r.text().then(B64)}).then(b=>AUTH.dec(b)).then(d=>URL.createObjectURL(new Blob([d],{type:'image/webp'}))).catch(e=>{ENCI.delete(u);throw e}));return ENCI.get(u)}
 function encImg(img,u){img.dataset.encsrc=u;encURL(u).then(x=>{if(img.dataset.encsrc===u)img.src=x}).catch(()=>{})}
 const ENCIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ENCIO.unobserve(e.target);encImg(e.target,e.target.dataset.enc)}}),{rootMargin:'400px'});
@@ -937,15 +937,30 @@ function setTab(t,anchor){const s=cur,B=$('#s-body');document.querySelectorAll('
 function bindToc(){document.querySelectorAll('.toc').forEach(t=>t.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const el=document.getElementById('p-'+a.dataset.a);if(el)window.scrollTo({top:el.getBoundingClientRect().top+scrollY-rdTop()-8,behavior:'smooth'})})}
 
 // zoom viewer
-let Z={s:1,x:0,y:0,r:0};const zi=$('#zi'),zs=$('#zs');
-function zap(){zi.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s}) rotate(${Z.r}deg)`}
-function zfit(){const w=zi.naturalWidth,h=zi.naturalHeight;if(!w)return;const rot=Z.r%180!==0,W=rot?h:w,Hh=rot?w:h;Z.s=Math.min(zs.clientWidth/W,zs.clientHeight/Hh);
+let Z={s:1,x:0,y:0,r:0};const zi=$('#zi'),zs=$('#zs'),zc=$('#zc'),zl=$('#zl');
+const HDT=2048,HDM={"s9e8cb7d9e":[2479,23030,2,12],"s7b519bbdb":[18112,3306,9,2],"se35317896":[15828,3306,8,2],"8bc3f3064f":[21649,7217,11,4],"ec074c16ab":[5040,9534,3,5],"821074f466":[7663,3832,4,2],"8ee6f807ba":[25152,7662,13,4],"70a5babd28":[12600,9000,7,5],"38f1c4475b":[14400,6303,8,4],"b5bb973c68":[14165,5760,7,3],"s47d87a017":[19212,3306,10,2],"s8626e5f45":[13856,3306,7,2],"s42e86bcbf":[28506,3306,14,2]};let ZH=null,zT=0;const HDP=new Map();
+function hdPack(id){if(!HDP.has(id))HDP.set(id,encURL('dg/'+id+'-hd.webp').then(u=>fetch(u)).then(r=>r.arrayBuffer()).then(b=>{const n=new DataView(b).getUint32(0,true),ix=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,T={};for(const[k,[a,l]]of Object.entries(ix))T[k]=URL.createObjectURL(new Blob([new Uint8Array(b,o+a,l)],{type:'image/webp'}));return T}).catch(e=>{HDP.delete(id);throw e}));return HDP.get(id)}
+function zdim(){return ZH?[ZH.m[0],ZH.m[1]]:[zi.naturalWidth,zi.naturalHeight]}
+function zap(){zc.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s}) rotate(${Z.r}deg)`;clearTimeout(zT);zT=setTimeout(ztiles,90)}
+function ztiles(){if(!ZH||!zi.naturalWidth)return;const[W,H,nc,nr]=ZH.m,dpr=devicePixelRatio||1;
+  if(Z.s*dpr<=1.15*zi.naturalWidth/W){zl.hidden=true;zl.innerHTML='';zst();return}
+  zl.hidden=false;const a=-Z.r*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),cw=zs.clientWidth,ch=zs.clientHeight;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[sx,sy]of[[0,0],[cw,0],[0,ch],[cw,ch]]){const u=(sx-Z.x)/Z.s,v=(sy-Z.y)/Z.s,px=u*c-v*sn,py=u*sn+v*c;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+  const c0=Math.max(0,Math.floor(x0/HDT)),c1=Math.min(nc-1,Math.floor(x1/HDT)),r0=Math.max(0,Math.floor(y0/HDT)),r1=Math.min(nr-1,Math.floor(y1/HDT));
+  const want=new Set();for(let r=r0;r<=r1;r++)for(let k=c0;k<=c1;k++)want.add(k+'-'+r);
+  for(const el of [...zl.children])if(!want.has(el.dataset.k))el.remove();
+  const id=ZH.id;
+  for(const k of want){if(zl.querySelector(`[data-k="${k}"]`))continue;const[cc,rr]=k.split('-').map(Number),im=new Image();im.dataset.k=k;im.alt='';im.style.left=cc*HDT+'px';im.style.top=rr*HDT+'px';im.style.visibility='hidden';zl.appendChild(im);
+    hdPack(id).then(T=>{const u=T[k];if(!u){im.remove();zst();return}if(!(ZH&&ZH.id===id&&im.isConnected))return;im.onload=()=>{im.style.width=im.naturalWidth+'px';im.style.height=im.naturalHeight+'px';im.style.visibility='';zst()};im.src=u}).catch(()=>{im.remove();zst()})}
+  zst()}
+function zst(){const q=$('#zq');if(!ZH||zl.hidden){q.textContent='';return}const n=[...zl.children].filter(i=>i.style.visibility==='hidden').length;q.textContent=n?'Loading full detail…':'Full detail'}
+function zfit(){const[w,h]=zdim();if(!w)return;if(ZH){zi.style.width=w+'px';zi.style.height=h+'px'}else{zi.style.width=zi.style.height=''}const rot=Z.r%180!==0,W=rot?h:w,Hh=rot?w:h;Z.s=Math.min(zs.clientWidth/W,zs.clientHeight/Hh);
   const cx=(zs.clientWidth-W*Z.s)/2,cy=(zs.clientHeight-Hh*Z.s)/2;
   if(Z.r===0){Z.x=cx;Z.y=cy}else if(Z.r===90){Z.x=cx+h*Z.s;Z.y=cy}else if(Z.r===180){Z.x=cx+w*Z.s;Z.y=cy+h*Z.s}else{Z.x=cx;Z.y=cy+w*Z.s}zap()}
-function zoom(id,t){$('#zv').classList.add('on');$('#zt').textContent=t;Z={s:1,x:0,y:0,r:0};zi.onload=zfit;zi.removeAttribute('src');encImg(zi,'dg/'+id+'.webp')}
+function zoom(id,t){$('#zv').classList.add('on');$('#zt').textContent=t;Z={s:1,x:0,y:0,r:0};zl.innerHTML='';$('#zq').textContent='';ZH=HDM[id]?{id,m:HDM[id]}:null;if(ZH)hdPack(id).catch(()=>{});zi.onload=zfit;zi.removeAttribute('src');encImg(zi,'dg/'+id+'.webp')}
 function zby(f,px,py){px??=zs.clientWidth/2;py??=zs.clientHeight/2;Z.x=px-(px-Z.x)*f;Z.y=py-(py-Z.y)*f;Z.s*=f;zap()}
 $('#zp').onclick=()=>zby(1.5);$('#zm').onclick=()=>zby(1/1.5);$('#zf').onclick=zfit;$('#zr').onclick=()=>{Z.r=(Z.r+90)%360;zfit()};
-$('#zx').onclick=()=>{$('#zv').classList.remove('on');zi.removeAttribute('src')};
+$('#zx').onclick=()=>{$('#zv').classList.remove('on');zi.removeAttribute('src');ZH=null;zl.innerHTML=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#zv').classList.contains('on'))$('#zx').click()});
 zs.addEventListener('wheel',e=>{e.preventDefault();const r=zs.getBoundingClientRect();zby(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const pts=new Map();let pd=0;
