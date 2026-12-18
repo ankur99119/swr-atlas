@@ -1184,8 +1184,8 @@ async function initGates(){if(!GATES){GATES=await getJSON('gates.json');const ti
 const GSM={"B/C'C'":'BCC',BTI:'BCC',NOLI:'NO','BRSQ/DSJ':'BRSQ','A-PANEL':'DSAA',BSPN:'BSPH'};
 function gparts(sec){sec=String(sec||'').trim().replace(/\s*YD\.?\s*$/i,'').replace('A-PNL-B-PNL','DSAA-DSAB').replace("PNL'B'/ANVR",'ANVT');let p=sec.split(/\s*[-–]\s*/).filter(Boolean).map(x=>(GSM[x.trim()]||x.trim()).split('/')[0].trim()).map(x=>GSM[x]||x);if(p.length>1&&p[0]===p[p.length-1])p=[p[0]];return p}
 function gkm(g){const m=String(g.km||'').match(/(\d+)(?:\/(\d+))?/);return m?(+m[1])+(m[2]?+m[2]/100:0):0}
-const GONLY={'HNZM|1':'Delhi ring'};
-function gplace(g,L){const p=gparts(g.sec);if(!p.length)return null;const only=GONLY[gst(g)+'|'+g.lc];if(only){const S=SECT.find(x=>x.s===L);if(S&&!S.t.startsWith(only))return null}
+const GONLY={'HNZM|1':['Delhi ring'],'JHI|114':['DLI – BTI','JHI – PNP'],'JHI|115':['DLI – BTI'],'JHI|116':['DLI – BTI'],'NRW|137A':['DLI – BTI'],'NRW|138':['DLI – BTI'],'TPZ|4':[]};
+function gplace(g,L){const p=gparts(g.sec);if(!p.length)return null;const only=GONLY[gst(g)+'|'+g.lc];if(only){const S=SECT.find(x=>x.s===L);if(S&&!only.some(o=>S.t.startsWith(o)))return null}
   if(p.length===1){const i=L.indexOf(p[0]);return i<0?null:i}
   const a=L.indexOf(p[0]),b=L.indexOf(p[p.length-1]);
   if(a>=0&&b>=0&&Math.abs(a-b)===1)return Math.min(a,b)+.5;
